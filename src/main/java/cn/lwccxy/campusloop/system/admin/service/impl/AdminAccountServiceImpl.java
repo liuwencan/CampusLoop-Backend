@@ -5,9 +5,9 @@ import cn.lwccxy.campusloop.business.identity.domain.entity.SysUser;
 import cn.lwccxy.campusloop.business.identity.mapper.SysUserMapper;
 import cn.lwccxy.campusloop.common.exception.BizException;
 import cn.lwccxy.campusloop.common.security.CurrentUserContext;
-import cn.lwccxy.campusloop.common.security.SessionManager;
 import cn.lwccxy.campusloop.system.admin.service.AdminAccountService;
 import cn.lwccxy.campusloop.system.admin.service.AuditLogService;
+import cn.lwccxy.campusloop.system.user.service.AdminUserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 /** AdminAccountServiceImpl：业务服务实现。 */
@@ -15,15 +15,15 @@ import org.springframework.transaction.annotation.Transactional;
 public class AdminAccountServiceImpl implements AdminAccountService {
     private final SysUserMapper userMapper;
     private final CurrentUserContext currentUser;
-    private final SessionManager sessionManager;
     private final AuditLogService auditLogService;
+    private final AdminUserService adminUsers;
 
     public AdminAccountServiceImpl(SysUserMapper userMapper, CurrentUserContext currentUser,
-                                   SessionManager sessionManager, AuditLogService auditLogService) {
+                                   AuditLogService auditLogService, AdminUserService adminUsers) {
         this.userMapper = userMapper;
         this.currentUser = currentUser;
-        this.sessionManager = sessionManager;
         this.auditLogService = auditLogService;
+        this.adminUsers = adminUsers;
     }
     /** 仅允许超级管理员调整角色并记录审计。 */
 
@@ -34,6 +34,9 @@ public class AdminAccountServiceImpl implements AdminAccountService {
         long operatorId = currentUser.requireUserId();
         if (operatorId == targetUserId) throw new BizException("RESOURCE_CONFLICT", "不能修改自己的管理员角色");
         SysUser target = requireUser(targetUserId);
+        if ("SYSTEM".equals(target.getRole()) || "SYSTEM".equalsIgnoreCase(role.trim())) {
+            throw new BizException("AUTH_FORBIDDEN", "系统通知账号不可通过此接口变更");
+        }
         if ("SUPER_ADMIN".equals(target.getRole())) {
             throw new BizException("AUTH_FORBIDDEN", "不能通过此接口修改超级管理员");
         }
@@ -41,23 +44,12 @@ public class AdminAccountServiceImpl implements AdminAccountService {
         if (userMapper.updateById(target) != 1) throw new BizException("RESOURCE_CONFLICT", "用户状态已变化");
         auditLogService.record(operatorId, "USER", targetUserId, "CHANGE_ROLE", "SUCCESS", "角色变更为 " + role.trim());
     }
-    /** 封禁普通账号、注销会话并记录原因。 */
+    /** 兼容旧封禁入口，统一执行账号停用。 */
 
     @Override
     @Transactional
     public void ban(long targetUserId, String reason) {
-        if (!StpUtil.hasRoleOr("ADMIN", "SUPER_ADMIN")) throw new BizException("AUTH_FORBIDDEN", "无权封禁用户");
-        if (reason == null || reason.isBlank() || reason.length() > 500) {
-            throw new BizException("INVALID_ARGUMENT", "封禁原因不能为空且不能超过 500 字");
-        }
-        long operatorId = currentUser.requireUserId();
-        if (operatorId == targetUserId) throw new BizException("RESOURCE_CONFLICT", "不能封禁自己的账号");
-        SysUser target = requireUser(targetUserId);
-        if ("SUPER_ADMIN".equals(target.getRole())) throw new BizException("AUTH_FORBIDDEN", "不能封禁超级管理员");
-        target.setAccountStatus("BANNED");
-        if (userMapper.updateById(target) != 1) throw new BizException("RESOURCE_CONFLICT", "用户状态已变化");
-        sessionManager.logoutUser(targetUserId);
-        auditLogService.record(operatorId, "USER", targetUserId, "BAN", "SUCCESS", reason.trim());
+        adminUsers.changeStatus(targetUserId, "DISABLED", reason);
     }
 
     private void requireSuperAdmin() {

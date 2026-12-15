@@ -15,13 +15,12 @@ public class AdminAccountController {
         this.adminAccountService = adminAccountService;
     }
     /** 仅允许超级管理员调整角色并记录审计。 */
-
     @PutMapping("/{id}/role")
     public Response<Void> changeRole(@PathVariable long id, @Valid @RequestBody AdminRoleUpdateRequest request) {
         adminAccountService.changeRole(id, request.getRole());
         return Response.success();
     }
-    /** 封禁普通账号、注销会话并记录原因。 */
+    /** 兼容旧封禁入口，统一停用账号；新调用使用 PUT /{id}/status。 */
 
     @PostMapping("/{id}/ban")
     public Response<Void> ban(@PathVariable long id, @RequestParam String reason) {

@@ -1,0 +1,14 @@
+CREATE TABLE sys_user (id BIGINT PRIMARY KEY, username VARCHAR(64), password_hash VARCHAR(255), nickname VARCHAR(64),
+ avatar_url VARCHAR(512), phone VARCHAR(512), role VARCHAR(20), account_status VARCHAR(20), version INT DEFAULT 0,
+ created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE item_category (id BIGINT PRIMARY KEY, name VARCHAR(64) NOT NULL, sort_order INT DEFAULT 0,
+ enabled INT DEFAULT 1, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE campus_identity_verification (id BIGINT PRIMARY KEY, user_id BIGINT, student_number VARCHAR(64), real_name VARCHAR(64), school_name VARCHAR(128), campus_name VARCHAR(128), status VARCHAR(20), review_reason VARCHAR(500), reviewed_by BIGINT, reviewed_at TIMESTAMP, created_at TIMESTAMP, updated_at TIMESTAMP, version INT);
+CREATE TABLE user_identity_verification (id BIGINT PRIMARY KEY, user_id BIGINT, real_name VARCHAR(1024), id_number VARCHAR(1024), status VARCHAR(20), review_reason VARCHAR(500), reviewed_by BIGINT, reviewed_at TIMESTAMP, created_at TIMESTAMP, updated_at TIMESTAMP, version INT);
+CREATE TABLE trade_item (id BIGINT PRIMARY KEY, seller_id BIGINT, category_id BIGINT, title VARCHAR(120), description TEXT,
+ price DECIMAL(12,2), condition_level VARCHAR(30), trade_method VARCHAR(20), meetup_location VARCHAR(255), status VARCHAR(20),
+ version INT DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE item_image (id BIGINT PRIMARY KEY, item_id BIGINT, owner_id BIGINT, url VARCHAR(512), media_type VARCHAR(100), file_size BIGINT, sort_order INT, upload_verified INT, created_at TIMESTAMP);
+CREATE TABLE trade_order (id BIGINT PRIMARY KEY, order_no VARCHAR(40), item_id BIGINT, item_title VARCHAR(255), item_description TEXT, item_image_urls TEXT, item_price DECIMAL(12,2), buyer_id BIGINT, seller_id BIGINT, order_amount DECIMAL(12,2), meetup_location VARCHAR(255), order_status VARCHAR(30), payment_status VARCHAR(20), alipay_trade_no VARCHAR(64), payment_deadline_at TIMESTAMP, paid_at TIMESTAMP, refund_status VARCHAR(20), refund_no VARCHAR(64), refund_reason VARCHAR(256), refunded_at TIMESTAMP, completed_at TIMESTAMP, closed_at TIMESTAMP, close_reason VARCHAR(255), version INT DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP, updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+CREATE TABLE item_snapshot (id BIGINT PRIMARY KEY, order_id BIGINT, title VARCHAR(255), description TEXT, price DECIMAL(12,2), category_name VARCHAR(120), condition_level VARCHAR(30), image_urls TEXT, created_at TIMESTAMP);
+CREATE TABLE admin_audit_log (id BIGINT AUTO_INCREMENT PRIMARY KEY, operator_id BIGINT, target_type VARCHAR(30), target_id BIGINT, action VARCHAR(50), result VARCHAR(20), reason VARCHAR(1000), request_id VARCHAR(100), created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);

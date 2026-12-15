@@ -1,0 +1,53 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/campusloop?rewriteBatchedStatements=true
+    username: ${CAMPUSLOOP_DB_USERNAME:}
+    password: ${CAMPUSLOOP_DB_PASSWORD:}
+  data:
+    redis:
+      host: ${CAMPUSLOOP_REDIS_HOST:localhost}
+      port: ${CAMPUSLOOP_REDIS_PORT:6379}
+      password: ${CAMPUSLOOP_REDIS_PASSWORD:}
+  mail:
+    host: ${CAMPUSLOOP_MAIL_HOST:}
+    port: ${CAMPUSLOOP_MAIL_PORT:587}
+    username: ${CAMPUSLOOP_MAIL_USERNAME:}
+    password: ${CAMPUSLOOP_MAIL_PASSWORD:}
+
+sa-token:
+  jwt-secret-key: ${CAMPUSLOOP_TOKEN_SECRET:local-development-only}
+
+minio:
+  endpoint: ${CAMPUSLOOP_MINIO_ENDPOINT:http://localhost:9000}
+  accessKey: ${CAMPUSLOOP_MINIO_ACCESS_KEY:}
+  secretKey: ${CAMPUSLOOP_MINIO_SECRET_KEY:}
+  bucketName: ${CAMPUSLOOP_MINIO_BUCKET:campusloop}
+
+campusloop:
+  notice:
+    system-user-id: 10
+    reminder-minutes: 5
+  ai:
+    timeout-seconds: 180
+    history-message-limit: 30
+    history-max-chars: 24000
+    max-iterations: 8
+    request-cache-minutes: 30
+    max-cached-requests: 1024
+    max-concurrent-requests: 32
+  chat:
+    # 浏览器前端的准确Origin，多个值使用逗号分隔，不配置通配符。
+    allowed-origins: ${CAMPUSLOOP_CHAT_ALLOWED_ORIGINS:http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000}
+  identity:
+    # 全项目 AES 加解密及身份 HMAC 摘要共用的密钥，部署后须保持稳定。
+    encryption-key: ${CAMPUSLOOP_IDENTITY_ENCRYPTION_KEY:local-development-key}
+
+# 支付宝沙箱PC网页支付；密钥由本地配置或环境变量提供。
+alipay:
+  gateway: https://openapi-sandbox.dl.alipaydev.com/gateway.do
+  app-id: ${ALIPAY_APP_ID:}
+  private-key: ${ALIPAY_PRIVATE_KEY:}
+  public-key: ${ALIPAY_PUBLIC_KEY:}
+  seller-id: ${ALIPAY_SELLER_ID:}
+  notify-url: ${ALIPAY_NOTIFY_URL:}
+  return-url: ${ALIPAY_RETURN_URL:}
